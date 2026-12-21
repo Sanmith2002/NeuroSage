@@ -15,8 +15,11 @@ frontend/next-env.d.ts
 *.pem
 npm-debug.log*
 
+# local Python virtual environments
+.venv/
+venv/
+
 # backend: local Python, caches and private fixtures
-backend/.venv/
 backend/.python/
 backend/.cache/
 backend/tests/private/

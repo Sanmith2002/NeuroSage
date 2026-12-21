@@ -1,0 +1,28 @@
+# NeuroSage NACC PoC - minimal CPU / Windows environment
+# Exact package pins copied from the original Colab export.
+# Use the same Python major/minor version as the training environment.
+# Install: python -m pip install -r requirements-windows.txt
+# The model artifact/training code was not available for dependency verification.
+
+# Core tabular ML and serialization dependencies
+numpy==2.4.6
+scipy==1.16.3
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.6.0
+threadpoolctl==3.8.0
+python-dateutil==2.9.0.post0
+pytz==2025.2
+tzdata==2026.6
+six==1.17.0
+
+# Optional: uncomment only if needed by the model or PoC scripts.
+# xgboost==3.4.1
+# lightgbm==4.6.0
+# imbalanced-learn==0.14.2
+# iterative-stratification==0.1.9
+# sklearn-compat==0.1.7
+# matplotlib==3.10.0
+# seaborn==0.13.2
+# openpyxl==3.1.5
+# pytest==9.2.0
