@@ -9,66 +9,60 @@ class Platt:
 model = joblib.load("nacc_multilabel_best.joblib")
 
 
-def inspect_object(obj, indent=0, depth=0):
-
-    prefix = " " * indent
-
-    print(f"{prefix}Type: {type(obj).__name__}")
-
-    if depth >= 4:
-        return
-
-    if isinstance(obj, dict):
-        for key, value in obj.items():
-            print(f"{prefix}  {key}:")
-            inspect_object(value, indent + 4, depth + 1)
-
-    elif isinstance(obj, (list, tuple)):
-        print(f"{prefix}Length: {len(obj)}")
-
-        if obj:
-            print(f"{prefix}First element:")
-            inspect_object(obj[0], indent + 4, depth + 1)
-
-    elif isinstance(obj, (str, int, float, bool)):
-        print(f"{prefix}Value: {obj}")
-
-    else:
-        print(f"{prefix}Class: {type(obj).__name__}")
-        print(f"{prefix}Supports predict: {hasattr(obj, 'predict')}")
-        print(f"{prefix}Supports predict_proba: {hasattr(obj, 'predict_proba')}")
-
-        if hasattr(obj, "n_features_in_"):
-            print(f"{prefix}Number of features: {obj.n_features_in_}")
-
-        if hasattr(obj, "classes_"):
-            print(f"{prefix}Classes: {obj.classes_}")
-
-        if hasattr(obj, "named_steps"):
-            print(f"{prefix}Pipeline steps: {list(obj.named_steps.keys())}")
-
-        if hasattr(obj, "__dict__"):
-            print(f"{prefix}Attributes: {list(vars(obj).keys())}")
-
-
+# 1. Model metadata
 print("\n========== MODEL INFORMATION ==========")
 
 print("Model type:", type(model).__name__)
 print("Available keys:", list(model.keys()))
+print("Model name:", model["model_name"])
+print("Target labels:", model["targets"])
+print("Number of features:", len(model["features"]))
+print("Feature names:", model["features"])
+print("Thresholds:", model["thresholds"])
+print("Note:", model["note"])
 
-print("\n========== METADATA ==========")
 
-print("Model name:", model.get("model_name"))
-print("Target labels:", model.get("targets"))
-print("Number of features:", len(model.get("features", [])))
-print("Feature names:", model.get("features"))
-print("Thresholds:", model.get("thresholds"))
-print("Note:", model.get("note"))
+# 2. Inspect all trained fold models
+print("\n========== ALL FOLD MODELS ==========")
 
-print("\n========== CALIBRATORS ==========")
+print("Number of folds:", len(model["folds"]))
 
-inspect_object(model.get("calibrators"))
+for i, fold in enumerate(model["folds"]):
 
-print("\n========== FOLD STRUCTURE ==========")
+    print(f"\nFold {i + 1} | Number of models: {len(fold)}")
 
-inspect_object(model.get("folds"))
+    for j, pipeline in enumerate(fold):
+
+        print(f"\n  Expected target: {model['targets'][j]}")
+        print("  Pipeline steps:", list(pipeline.named_steps.keys()))
+
+        estimator = pipeline.named_steps["m"]
+        imputer = pipeline.named_steps["imp"]
+
+        print("  Estimator:", type(estimator).__name__)
+        print("  Imputer:", type(imputer).__name__)
+        print("  Input features:", pipeline.n_features_in_)
+        print("  Classes:", pipeline.classes_)
+        print("  Supports predict_proba:",
+              hasattr(pipeline, "predict_proba"))
+
+
+# 3. Inspect Platt calibrators
+print("\n========== CALIBRATOR DETAILS ==========")
+
+for target, calibrator in model["calibrators"].items():
+
+    print(f"\nTarget: {target}")
+    print("Calibrator:", type(calibrator).__name__)
+    print("Attributes:", list(vars(calibrator).keys()))
+
+    lr = calibrator.lr
+
+    print("Internal estimator:", type(lr).__name__)
+    print("Coefficients:", getattr(lr, "coef_", None))
+    print("Intercept:", getattr(lr, "intercept_", None))
+    print("Classes:", getattr(lr, "classes_", None))
+    print("Number of features:", getattr(lr, "n_features_in_", None))
+
+
+print("\n========== INSPECTION COMPLETED ==========")
